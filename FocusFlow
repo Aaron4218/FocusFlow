@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Flow - Study Wellness</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Source Sans Pro', sans-serif; }
+    .serif-font { font-family: 'Merriweather', serif; }
+    
+    @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 40px rgba(16, 185, 129, 0.8); } }
+    @keyframes gentle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes ring-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes slide-down { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes expand-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    
+    .animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    .animate-float { animation: gentle-float 4s ease-in-out infinite; }
+    .animate-ring { animation: ring-rotate 8s linear infinite; }
+    .slide-in { animation: slide-down 0.6s ease-out; }
+    .pop-in { animation: expand-in 0.4s ease-out; }
+    
+    .glass-panel { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); }
+    
+    .gradient-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .gradient-ring { background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%); }
+    
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: rgba(16, 185, 129, 0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.4); border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.6); }
+  </style>
+</head>
+<body class="h-full bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900 text-white overflow-auto">
+  
+  <!-- Authentication Modal -->
+  <div id="authModal" class="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="glass-panel rounded-3xl p-8 max-w-md w-full pop-in">
+      <div class="text-center mb-8">
+        <div class="w-20 h-20 mx-auto mb-6 rounded-full gradient-emerald flex items-center justify-center animate-pulse-glow">
+          <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v1h8v-1zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/>
+          </svg>
+        </div>
+        <h1 class="serif-font text-4xl font-bold text-emerald-100 mb-2">Focus Flow</h1>
+        <p class="text-emerald-300/80 text-sm">Mindful Study Companion</p>
+      </div>
+      
+      <form id="loginForm" class="space-y-4" onsubmit="handleLogin(event)">
+        <div>
+          <label class="block text-sm font-semibold text-emerald-200 mb-2">Your Name</label>
+          <input type="text" id="userName" required class="w-full px-4 py-3 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-white placeholder-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" placeholder="Enter your name">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-emerald-200 mb-2">Focus Goal</label>
+          <select id="focusGoal" class="w-full px-4 py-3 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+            <option value="exam">📝 Exam Prep</option>
+            <option value="project">🚀 Project Work</option>
+            <option value="learning">📚 Learning</option>
+            <option value="writing">✍️ Writing</option>
+            <option value="creative">🎨 Creative Work</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 px-6 rounded-xl gradient-emerald text-white font-semibold hover:shadow-lg hover:shadow-emerald-500/50 transition transform hover:scale-[1.02] active:scale-[0.98]">
+          Begin Your Session
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application -->
+  <div id="mainApp" class="hidden h-full flex flex-col">
+    <!-- Header -->
+    <header class="glass-panel sticky top-0 z-40 px-6 py-4 border-b border-emerald-800/50">
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl gradient-emerald flex items-center justify-center">
+            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v1h8v-1zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="appTitle" class="serif-font text-2xl font-bold text-emerald-100">Focus Flow</h1>
+            <p id="appSubtitle" class="text-emerald-400/70 text-xs">Study smarter, not harder</p>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+          <div class="text-right hidden md:block">
+            <p id="userGreeting" class="text-emerald-200 font-semibold text-sm">Welcome</p>
+            <p id="currentTime" class="text-emerald-400 text-xs">--:--</p>
+          </div>
+          <div class="w-10 h-10 rounded-full gradient-emerald flex items-center justify-center">
+            <span id="userInitial" class="font-bold text-sm">U</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="glass-panel border-b border-emerald-800/30 px-4">
+      <div class="max-w-6xl mx-auto flex overflow-x-auto gap-2 py-2">
+        <button onclick="switchPage('dashboard')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="dashboard">📊 Dashboard</button>
+        <button onclick="switchPage('timer')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="timer">⏱️ Timer</button>
+        <button onclick="switchPage('breathing')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="breathing">🫁 Breathing</button>
+        <button onclick="switchPage('ring')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="ring">📳 Ring</button>
+        <button onclick="switchPage('stress')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="stress">💚 Stress</button>
+        <button onclick="switchPage('calendar')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="calendar">📅 Calendar</button>
+        <button onclick="switchPage('notes')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="notes">📝 Notes</button>
+        <button onclick="switchPage('ai')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition" data-page="ai">🤖 AI</button>
+      </div>
+    </nav>
+
+    <!-- Content Area -->
+    <main class="flex-1 overflow-auto">
+      <div class="max-w-6xl mx-auto p-6 pb-12">
+        
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page-content space-y-6 slide-in">
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <div class="glass-panel rounded-2xl p-6 text-center">
+              <div class="w-12 h-12 mx-auto rounded-xl gradient-emerald flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <p id="totalTime" class="serif-font text-3xl font-bold text-emerald-100">0h</p>
+              <p class="text-emerald-400/70 text-sm mt-1">Study Time</p>
+            </div>
+            
+            <div class="glass-panel rounded-2xl p-6 text-center">
+              <div class="w-12 h-12 mx-auto rounded-xl gradient-ring flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <p id="sessionCount" class="serif-font text-3xl font-bold text-emerald-100">0</p>
+              <p class="text-emerald-400/70 text-sm mt-1">Sessions</p>
+            </div>
+            
+            <div class="glass-panel rounded-2xl p-6 text-center">
+              <div class="w-12 h-12 mx-auto rounded-xl bg-amber-600/30 flex items-center justify-center mb-3 rounded-xl">
+                <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <p id="streakDays" class="serif-font text-3xl font-bold text-emerald-100">0</p>
+              <p class="text-emerald-400/70 text-sm mt-1">Day Streak</p>
+            </div>
+            
+            <div class="glass-panel rounded-2xl p-6 text-center">
+              <div class="w-12 h-12 mx-auto rounded-xl bg-rose-600/30 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-rose-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.172 16.572a.5.5 0 01-.744 0l-9-9A.5.5 0 01.5 6h2.006A.5.5 0 013 5.5V3a1 1 0 011-1h10a1 1 0 011 1v2.5a.5.5 0 01-.494.5H17.5a.5.5 0 01.328.844l-9 9zM12 7H8a.5.5 0 000 1h4a.5.5 0 000-1z"/></svg>
+              </div>
+              <p id="avgStress" class="serif-font text-3xl font-bold text-emerald-100">--</p>
+              <p class="text-emerald-400/70 text-sm mt-1">Avg Stress</p>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-6">
+            <h2 class="serif-font text-2xl font-bold text-emerald-100 mb-4">Quick Start</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button onclick="switchPage('timer')" class="p-6 rounded-xl gradient-emerald hover:shadow-lg hover:shadow-emerald-500/30 transition transform hover:scale-[1.02]">
+                <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <p class="font-semibold">Start Timer</p>
+                <p class="text-sm opacity-90">Begin focused study</p>
+              </button>
+              <button onclick="switchPage('breathing')" class="p-6 rounded-xl gradient-ring hover:shadow-lg hover:shadow-cyan-500/30 transition transform hover:scale-[1.02]">
+                <svg class="w-8 h-8 mx-auto mb-2" fill="currentColor" viewBox="0 0 20 20"><path d="M9.172 16.572a.5.5 0 01-.744 0l-9-9A.5.5 0 01.5 6h2.006A.5.5 0 013 5.5V3a1 1 0 011-1h10a1 1 0 011 1v2.5a.5.5 0 01-.494.5H17.5a.5.5 0 01.328.844l-9 9zM12 7H8a.5.5 0 000 1h4a.5.5 0 000-1z"/></svg>
+                <p class="font-semibold">Breathe</p>
+                <p class="text-sm opacity-90">Calm your mind</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-6">
+            <h2 class="serif-font text-2xl font-bold text-emerald-100 mb-4">Recent Activity</h2>
+            <div id="activityFeed" class="space-y-3">
+              <p class="text-emerald-400/60 text-center py-8">No activity yet</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Page -->
+        <div id="timerPage" class="page-content hidden space-y-6 slide-in">
+          <div class="glass-panel rounded-3xl p-8 text-center">
+            <h2 class="serif-font text-3xl font-bold text-emerald-100 mb-8">Focus Timer</h2>
+            
+            <div class="relative w-80 h-80 mx-auto mb-8">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(16, 185, 129, 0.1)" stroke-width="2"/>
+                <circle id="timerRing" cx="50" cy="50" r="45" fill="none" stroke="url(#timerGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0"/>
+                <defs>
+                  <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#14b8a6"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <p id="timerDisplay" class="serif-font text-6xl font-bold text-emerald-100">25:00</p>
+                <p id="timerLabel" class="text-emerald-400/70 mt-2">Study Time</p>
+              </div>
+            </div>
+
+            <div class="flex justify-center gap-3 mb-6">
+              <button onclick="setTimerMode('study')" id="studyBtn" class="px-6 py-2 rounded-lg gradient-emerald font-semibold transition">Study</button>
+              <button onclick="setTimerMode('rest')" id="restBtn" class="px-6 py-2 rounded-lg bg-emerald-800/40 text-emerald-300 font-semibold transition">Rest</button>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+              <button onclick="setDuration(15)" class="duration-preset px-4 py-2 rounded-lg bg-emerald-800/40 text-emerald-300 text-sm hover:bg-emerald-700/50 transition">15m</button>
+              <button onclick="setDuration(25)" class="duration-preset px-4 py-2 rounded-lg gradient-emerald text-white text-sm font-semibold">25m</button>
+              <button onclick="setDuration(45)" class="duration-preset px-4 py-2 rounded-lg bg-emerald-800/40 text-emerald-300 text-sm hover:bg-emerald-700/50 transition">45m</button>
+              <button onclick="setDuration(60)" class="duration-preset px-4 py-2 rounded-lg bg-emerald-800/40 text-emerald-300 text-sm hover:bg-emerald-700/50 transition">60m</button>
+            </div>
+
+            <div class="flex justify-center gap-4">
+              <button onclick="toggleTimer()" id="timerBtn" class="px-10 py-4 rounded-xl gradient-emerald text-white font-bold text-lg hover:shadow-lg hover:shadow-emerald-500/50 transition transform hover:scale-[1.02] active:scale-[0.98]">
+                ▶️ Start
+              </button>
+              <button onclick="resetTimer()" class="px-6 py-4 rounded-xl bg-emerald-800/40 text-emerald-300 font-semibold hover:bg-emerald-700/50 transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breathing Page -->
+        <div id="breathingPage" class="page-content hidden space-y-6 slide-in">
+          <div class="glass-panel rounded-3xl p-8 text-center">
+            <h2 class="serif-font text-3xl font-bold text-emerald-100 mb-6">Breathing Exercises</h2>
+            
+            <div class="mb-8">
+              <div id="breathCircle" class="w-64 h-64 mx-auto rounded-full gradient-ring flex items-center justify-center transition-transform duration-[4000ms]">
+                <p id="breathInstruct" class="serif-font text-3xl font-bold text-white">Ready</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 mb-6">
+              <button onclick="startBreathing('box')" class="px-6 py-3 rounded-xl gradient-emerald text-white font-semibold hover:shadow-lg transition">Box Breathing</button>
+              <button onclick="startBreathing('478')" class="px-6 py-3 rounded-xl bg-emerald-700 text-white font-semibold hover:shadow-lg transition">4-7-8 Relax</button>
+              <button onclick="startBreathing('energy')" class="px-6 py-3 rounded-xl bg-teal-700 text-white font-semibold hover:shadow-lg transition">Energize</button>
+            </div>
+            <button onclick="stopBreathing()" id="stopBreathBtn" class="px-6 py-3 rounded-xl bg-emerald-800/40 text-emerald-300 font-semibold hidden">Stop</button>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+              <div class="p-4 rounded-xl bg-emerald-800/30 text-left">
+                <p class="font-semibold text-emerald-200 mb-2">Box Breathing</p>
+                <p class="text-emerald-400/70 text-sm">4s in, 4s hold, 4s out, 4s hold. Perfect for focus.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-800/30 text-left">
+                <p class="font-semibold text-emerald-200 mb-2">4-7-8 Technique</p>
+                <p class="text-emerald-400/70 text-sm">Breathe in 4s, hold 7s, out 8s. Reduces anxiety instantly.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-800/30 text-left">
+                <p class="font-semibold text-emerald-200 mb-2">Energizing</p>
+                <p class="text-emerald-400/70 text-sm">Quick 3s in, 3s out. Boosts mental alertness.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ring Page -->
+        <div id="ringPage" class="page-content hidden space-y-6 slide-in">
+          <div class="glass-panel rounded-3xl p-8 text-center">
+            <h2 class="serif-font text-3xl font-bold text-emerald-100 mb-6">Smart Focus Ring</h2>
+            
+            <div class="mb-8">
+              <div class="w-40 h-40 mx-auto rounded-full gradient-emerald flex items-center justify-center animate-pulse-glow">
+                <svg class="w-20 h-20 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </div>
+              <p id="ringStatus" class="text-emerald-300 mt-4 text-lg font-semibold">Connected & Ready</p>
+            </div>
+
+            <div class="space-y-4">
+              <button onclick="testHaptic('study')" class="w-full py-4 rounded-xl gradient-emerald text-white font-semibold hover:shadow-lg transition">
+                📚 Test Study Nudge
+              </button>
+              <button onclick="testHaptic('rest')" class="w-full py-4 rounded-xl bg-teal-700 text-white font-semibold hover:shadow-lg transition">
+                😌 Test Rest Nudge
+              </button>
+              <button onclick="testHaptic('reminder')" class="w-full py-4 rounded-xl bg-amber-700 text-white font-semibold hover:shadow-lg transition">
+                ⏰ Test Reminder Nudge
+              </button>
+            </div>
+
+            <div class="mt-8 p-6 rounded-xl bg-emerald-800/30">
+              <p class="text-emerald-200 font-semibold mb-3">Ring Features:</p>
+              <ul class="text-left space-y-2 text-emerald-400/80 text-sm">
+                <li>✓ Haptic notifications for study/rest transitions</li>
+                <li>✓ Calendar reminders for scheduled sessions</li>
+                <li>✓ Stress level alerts when needed</li>
+                <li>✓ Achievement celebration haptics</li>
+                <li>✓ Gentle wake-up nudges</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stress Page -->
+        <div id="stressPage" class="page-content hidden space-y-6 slide-in">
+          <div class="glass-panel rounded-3xl p-8">
+            <h2 class="serif-font text-3xl font-bold text-emerald-100 mb-6 text-center">Stress Monitor</h2>
+            
+            <div class="mb-8">
+              <p class="text-emerald-300 text-center mb-4">How are you feeling right now?</p>
+              <div class="relative h-4 rounded-full bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 mb-4">
+                <input type="range" id="stressSlider" min="0" max="100" value="40" oninput="updateStressLevel(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <div id="stressThumb" class="absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white border-2 border-emerald-600 shadow-lg" style="left: 40%"></div>
+              </div>
+              <div class="flex justify-between text-xs text-emerald-400/70">
+                <span>😌 Calm</span>
+                <span>😐 Normal</span>
+                <span>😰 Stressed</span>
+              </div>
+            </div>
+
+            <button onclick="logStressLevel()" class="w-full py-4 rounded-xl gradient-emerald text-white font-semibold hover:shadow-lg transition mb-8">
+              Save Stress Level
+            </button>
+
+            <h3 class="serif-font text-xl font-bold text-emerald-100 mb-4">Stress History</h3>
+            <div id="stressHistory" class="space-y-3">
+              <p class="text-emerald-400/60 text-center py-8">No stress logs yet</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Page -->
+        <div id="calendarPage" class="page-content hidden space-y-6 slide-in">
+          <div class="glass-panel rounded-3xl p-8">
+            <div class="flex items-center justify-between mb-6">
+              <button onclick="prevMonth()" class="p-2 rounded-lg bg-emerald-800/40 hover:bg-emerald-700/50 transition">←</button>
+              <h2 id="calendarMonth" class="serif-font text-2xl font-bold text-emerald-100"></h2>
+              <button onclick="nextMonth()" class="p-2 rounded-lg bg-emerald-800/40 hover:bg-emerald-700/50 transition">→</button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-2 mb-6">
+              <div class="text-center text-emerald-400/60 text-xs font-semibold py-2">Sun</div>
+              <div class="text-center text-emerald-400/60 text-xs font-semibold py-2">Mon</div>
+              <div class="text-center text-emerald-400/60 text-xs font-semibold py-2">Tue</div>
+              <div class="text-center text-emerald-400/60 text-xs font-semibold py-2">Wed</div>
+              <div class="text-center text-emerald-400/60 text-xs font-semibold py-2">Thu</div>
+              <div class="text-center text-emerald-400/60 text-xs font-semibold py-2">Fri</div>
+              <div class="text-center text-emerald-400/60 text-xs font-semibold py-2">Sat</div>
+            </div>
+
+            <div id="calendarGrid" class="grid grid-cols-7 gap-2 mb-8"></div>
+
+            <h3 class="serif-font text-xl font-bold text-emerald-100 mb-4">Reminders</h3>
+            <div class="space-y-3 mb-4">
+              <div class="flex gap-3">
+                <input type="text" id="reminderText" placeholder="Add a reminder..." class="flex-1 px-4 py-2 rounded-lg bg-emerald-900/50 border border-emerald-700/50 text-white placeholder-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="date" id="reminderDate" class="px-4 py-2 rounded-lg bg-emerald-900/50 border border-emerald-700/50 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button onclick="addReminder()" class="px-4 py-2 rounded-lg gradient-emerald text-white font-semibold hover:shadow-lg transition">Add</button>
+              </div>
+            </div>
+            <div id="remindersList" class="space-y-2">
+              <p class="text-emerald-400/60 text-center py-4">No reminders</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes Page -->
+        <div id="notesPage" class="page-content hidden space-y-6 slide-in">
+          <div class="glass-panel rounded-3xl p-8">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="serif-font text-3xl font-bold text-emerald-100">Study Notes</h2>
+              <button onclick="showNoteForm()" class="px-4 py-2 rounded-lg gradient-emerald text-white font-semibold hover:shadow-lg transition">+ New</button>
+            </div>
+
+            <div id="noteFormContainer" class="hidden mb-6 p-6 rounded-xl bg-emerald-800/20">
+              <input type="text" id="noteTitle" placeholder="Note title..." class="w-full px-4 py-2 rounded-lg bg-emerald-900/50 border border-emerald-700/50 text-white placeholder-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-3">
+              <textarea id="noteContent" placeholder="Write your note..." rows="5" class="w-full px-4 py-2 rounded-lg bg-emerald-900/50 border border-emerald-700/50 text-white placeholder-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none mb-3"></textarea>
+              <div class="flex gap-2">
+                <button onclick="saveNote()" class="flex-1 py-2 rounded-lg gradient-emerald text-white font-semibold hover:shadow-lg transition">Save</button>
+                <button onclick="hideNoteForm()" class="px-4 py-2 rounded-lg bg-emerald-800/40 text-emerald-300 font-semibold hover:bg-emerald-700/50 transition">Cancel</button>
+              </div>
+            </div>
+
+            <div id="notesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <p class="text-emerald-400/60 text-center py-8 col-span-full">No notes yet</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Page -->
+        <div id="aiPage" class="page-content hidden space-y-6 slide-in">
+          <div class="glass-panel rounded-3xl p-8">
+            <h2 class="serif-font text-3xl font-bold text-emerald-100 mb-6">AI Study Coach</h2>
+
+            <div id="aiChat" class="h-96 overflow-y-auto mb-4 p-4 rounded-xl bg-emerald-900/30 space-y-4 border border-emerald-800/50">
+              <div class="flex gap-3">
+                <div class="w-8 h-8 rounded-full gradient-emerald flex items-center justify-center flex-shrink-0">🤖</div>
+                <div class="flex-1 p-3 rounded-xl bg-emerald-800/40">
+                  <p class="text-emerald-100">Hello! I'm your AI Study Coach. I can help with:</p>
+                  <ul class="text-emerald-300/80 text-sm mt-2 space-y-1">
+                    <li>• Study techniques and strategies</li>
+                    <li>• Time management tips</li>
+                    <li>• Exam preparation advice</li>
+                    <li>• Stress management techniques</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2 mb-4">
+              <input type="text" id="aiInput" placeholder="Ask me anything about studying..." class="flex-1 px-4 py-3 rounded-lg bg-emerald-900/50 border border-emerald-700/50 text-white placeholder-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500" onkeypress="if(event.key==='Enter')sendAiMessage()">
+              <button onclick="sendAiMessage()" class="px-6 py-3 rounded-lg gradient-emerald text-white font-semibold hover:shadow-lg transition">Send</button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="askAi('What are the best study techniques?')" class="px-3 py-2 rounded-lg bg-emerald-800/30 text-emerald-300 text-sm hover:bg-emerald-700/40 transition">Study Techniques</button>
+              <button onclick="askAi('How long should I study?')" class="px-3 py-2 rounded-lg bg-emerald-800/30 text-emerald-300 text-sm hover:bg-emerald-700/40 transition">Duration Tips</button>
+              <button onclick="askAi('How do I handle exam stress?')" class="px-3 py-2 rounded-lg bg-emerald-800/30 text-emerald-300 text-sm hover:bg-emerald-700/40 transition">Exam Stress</button>
+              <button onclick="askAi('Create a study plan for me')" class="px-3 py-2 rounded-lg bg-emerald-800/30 text-emerald-300 text-sm hover:bg-emerald-700/40 transition">Study Plan</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const CONFIG = {
+      appName: 'Focus Flow',
+      appSubtitle: 'Study smarter, not harder'
+    };
+
+    let user = null;
+    let allRecords = [];
+    let currentPage = 'dashboard';
+    let timerActive = false;
+    let timerSeconds = 1500;
+    let timerInterval = null;
+    let timerDuration = 25;
+    let timerType = 'study';
+    let currentMonth = new Date();
+    let breathingActive = false;
+    let breathingInterval = null;
+    let stressValue = 40;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allRecords = data;
+        updateAllStats();
+      }
+    };
+
+    async function init() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig: { app_title: CONFIG.appName, app_subtitle: CONFIG.appSubtitle },
+          onConfigChange: async (cfg) => {
+            if (cfg.app_title) {
+              document.getElementById('appTitle').textContent = cfg.app_title;
+              document.getElementById('loginForm').previousElementSibling.querySelector('h1').textContent = cfg.app_title;
+            }
+            if (cfg.app_subtitle) {
+              document.getElementById('appSubtitle').textContent = cfg.app_subtitle;
+            }
+          },
+          mapToCapabilities: () => ({ recolorables: [], borderables: [], fontEditable: undefined, fontSizeable: undefined }),
+          mapToEditPanelValues: (cfg) => new Map([['app_title', cfg.app_title || CONFIG.appName], ['app_subtitle', cfg.app_subtitle || CONFIG.appSubtitle]])
+        });
+      }
+
+      const result = await window.dataSdk.init(dataHandler);
+      if (!result.isOk) console.error('Data SDK init failed');
+
+      document.getElementById('loginForm').addEventListener('submit', handleLogin);
+      updateTime();
+      setInterval(updateTime, 1000);
+      renderCalendar();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      user = document.getElementById('userName').value.trim();
+      if (user) {
+        document.getElementById('authModal').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('userGreeting').textContent = `Welcome, ${user}`;
+        document.getElementById('userInitial').textContent = user.charAt(0).toUpperCase();
+      }
+    }
+
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function switchPage(page) {
+      document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(page + 'Page').classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('bg-emerald-600', 'text-white'));
+      document.querySelector(`[data-page="${page}"]`)?.classList.add('bg-emerald-600', 'text-white');
+      currentPage = page;
+      if (page === 'calendar') renderCalendar();
+    }
+
+    // Timer Functions
+    function setTimerMode(mode) {
+      timerType = mode;
+      const duration = mode === 'study' ? 25 : 5;
+      setDuration(duration);
+      document.getElementById('studyBtn').classList.toggle('gradient-emerald', mode === 'study');
+      document.getElementById('studyBtn').classList.toggle('bg-emerald-800/40', mode !== 'study');
+      document.getElementById('restBtn').classList.toggle('gradient-emerald', mode === 'rest');
+      document.getElementById('restBtn').classList.toggle('bg-emerald-800/40', mode !== 'rest');
+    }
+
+    function setDuration(mins) {
+      timerDuration = mins;
+      timerSeconds = mins * 60;
+      updateTimerDisplay();
+      document.querySelectorAll('.duration-preset').forEach(btn => {
+        const hasMatch = btn.textContent.includes(mins + 'm');
+        btn.classList.toggle('gradient-emerald', hasMatch);
+        btn.classList.toggle('text-white', hasMatch);
+        btn.classList.toggle('font-semibold', hasMatch);
+        btn.classList.toggle('bg-emerald-800/40', !hasMatch);
+        btn.classList.toggle('text-emerald-300', !hasMatch);
+      });
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('timerDisplay').textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      const total = timerDuration * 60;
+      const progress = (timerSeconds / total) * 283;
+      document.getElementById('timerRing').style.strokeDashoffset = 283 - progress;
+    }
+
+    function toggleTimer() {
+      if (timerActive) {
+        clearInterval(timerInterval);
+        timerActive = false;
+        document.getElementById('timerBtn').textContent = '▶️ Start';
+      } else {
+        timerActive = true;
+        document.getElementById('timerBtn').textContent = '⏸️ Pause';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerDisplay();
+          if (timerSeconds <= 0) completeSession();
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerActive = false;
+      timerSeconds = timerDuration * 60;
+      updateTimerDisplay();
+      document.getElementById('timerBtn').textContent = '▶️ Start';
+    }
+
+    async function completeSession() {
+      clearInterval(timerInterval);
+      timerActive = false;
+      document.getElementById('timerBtn').textContent = '▶️ Start';
+      testHaptic(timerType === 'study' ? 'rest' : 'study');
+
+      if (allRecords.length >= 999) {
+        showNotification('Storage limit reached');
+        return;
+      }
+
+      const result = await window.dataSdk.create({
+        recordType: 'session',
+        title: timerType === 'study' ? '📚 Study Session' : '😌 Rest Session',
+        description: `${timerDuration} minutes`,
+        timestamp: new Date().toISOString(),
+        duration: timerDuration,
+        stressValue: stressValue,
+        completed: true
+      });
+
+      if (result.isOk) {
+        showNotification(`${timerType === 'study' ? 'Study' : 'Rest'} session saved!`);
+      }
+    }
+
+    // Breathing Functions
+    function startBreathing(type) {
+      stopBreathing();
+      breathingActive = true;
+      document.getElementById('stopBreathBtn').classList.remove('hidden');
+      const circle = document.getElementById('breathCircle');
+      const text = document.getElementById('breathInstruct');
+
+      let phases = [];
+      if (type === 'box') {
+        phases = [
+          { text: 'Breathe In', duration: 4000, scale: 1.4 },
+          { text: 'Hold', duration: 4000, scale: 1.4 },
+          { text: 'Out', duration: 4000, scale: 1 },
+          { text: 'Hold', duration: 4000, scale: 1 }
+        ];
+      } else if (type === '478') {
+        phases = [
+          { text: 'In', duration: 4000, scale: 1.4 },
+          { text: 'Hold', duration: 7000, scale: 1.4 },
+          { text: 'Out', duration: 8000, scale: 1 }
+        ];
+      } else {
+        phases = [
+          { text: 'In', duration: 3000, scale: 1.4 },
+          { text: 'Out', duration: 3000, scale: 1 }
+        ];
+      }
+
+      let idx = 0;
+      function cycle() {
+        const p = phases[idx];
+        text.textContent = p.text;
+        circle.style.transform = `scale(${p.scale})`;
+        idx = (idx + 1) % phases.length;
+      }
+      cycle();
+      breathingInterval = setInterval(cycle, phases[(idx - 1 + phases.length) % phases.length].duration);
+    }
+
+    function stopBreathing() {
+      if (breathingInterval) {
+        clearInterval(breathingInterval);
+        breathingInterval = null;
+      }
+      breathingActive = false;
+      document.getElementById('breathCircle').style.transform = 'scale(1)';
+      document.getElementById('breathInstruct').textContent = 'Ready';
+      document.getElementById('stopBreathBtn').classList.add('hidden');
+    }
+
+    // Stress Functions
+    function updateStressLevel(val) {
+      stressValue = parseInt(val);
+      const thumb = document.getElementById('stressThumb');
+      thumb.style.left = val + '%';
+    }
+
+    async function logStressLevel() {
+      if (allRecords.length >= 999) {
+        showNotification('Storage limit reached');
+        return;
+      }
+
+      const result = await window.dataSdk.create({
+        recordType: 'stress',
+        title: `Stress: ${stressValue}%`,
+        description: stressValue < 33 ? 'Calm' : stressValue < 66 ? 'Moderate' : 'High',
+        timestamp: new Date().toISOString(),
+        duration: 0,
+        stressValue: stressValue,
+        completed: true
+      });
+
+      if (result.isOk) {
+        showNotification('Stress level logged');
+        updateAllStats();
+      }
+    }
+
+    // Calendar Functions
+    function renderCalendar() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      document.getElementById('calendarMonth').textContent = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      const first = new Date(year, month, 1).getDay();
+      const days = new Date(year, month + 1, 0).getDate();
+      const today = new Date();
+      const sessionDates = new Set();
+      allRecords.filter(r => r.recordType === 'session').forEach(r => {
+        const d = new Date(r.timestamp);
+        if (d.getMonth() === month && d.getFullYear() === year) sessionDates.add(d.getDate());
+      });
+
+      let html = '';
+      for (let i = 0; i < first; i++) html += '<div></div>';
+      for (let day = 1; day <= days; day++) {
+        const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+        const hasSession = sessionDates.has(day);
+        html += `<button onclick="selectDate(${day})" class="aspect-square rounded-lg flex items-center justify-center text-sm font-semibold transition ${isToday ? 'gradient-emerald text-white' : hasSession ? 'bg-emerald-700/40 text-emerald-200' : 'hover:bg-emerald-800/40 text-emerald-400/70'}">
+          ${day}
+        </button>`;
+      }
+      document.getElementById('calendarGrid').innerHTML = html;
+    }
+
+    function prevMonth() { currentMonth.setMonth(currentMonth.getMonth() - 1); renderCalendar(); }
+    function nextMonth() { currentMonth.setMonth(currentMonth.getMonth() + 1); renderCalendar(); }
+    function selectDate(day) { showNotification(`Selected: ${new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day).toDateString()}`); }
+
+    async function addReminder() {
+      const text = document.getElementById('reminderText').value.trim();
+      const date = document.getElementById('reminderDate').value;
+      if (!text || !date) { showNotification('Fill in all fields'); return; }
+      if (allRecords.length >= 999) { showNotification('Storage limit reached'); return; }
+
+      const result = await window.dataSdk.create({
+        recordType: 'reminder',
+        title: text,
+        description: '',
+        timestamp: new Date(date).toISOString(),
+        duration: 0,
+        stressValue: 0,
+        completed: false
+      });
+
+      if (result.isOk) {
+        document.getElementById('reminderText').value = '';
+        document.getElementById('reminderDate').value = '';
+        updateReminders();
+      }
+    }
+
+    function updateReminders() {
+      const list = document.getElementById('remindersList');
+      const reminders = allRecords.filter(r => r.recordType === 'reminder').sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      if (!reminders.length) { list.innerHTML = '<p class="text-emerald-400/60 text-center py-4">No reminders</p>'; return; }
+      list.innerHTML = reminders.map(r => `
+        <div class="flex items-center justify-between p-3 rounded-lg bg-emerald-800/30">
+          <div>
+            <p class="text-emerald-100 font-semibold">${r.title}</p>
+            <p class="text-emerald-400/70 text-xs">${new Date(r.timestamp).toLocaleDateString()}</p>
+          </div>
+          <button onclick="deleteRecord('${r.__backendId}')" class="text-red-400 hover:bg-red-500/20 p-2 rounded">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Notes Functions
+    function showNoteForm() { document.getElementById('noteFormContainer').classList.remove('hidden'); }
+    function hideNoteForm() { document.getElementById('noteFormContainer').classList.add('hidden'); document.getElementById('noteTitle').value = ''; document.getElementById('noteContent').value = ''; }
+
+    async function saveNote() {
+      const title = document.getElementById('noteTitle').value.trim();
+      const content = document.getElementById('noteContent').value.trim();
+      if (!title || !content) { showNotification('Fill in all fields'); return; }
+      if (allRecords.length >= 999) { showNotification('Storage limit reached'); return; }
+
+      const result = await window.dataSdk.create({
+        recordType: 'note',
+        title: title,
+        description: content,
+        timestamp: new Date().toISOString(),
+        duration: 0,
+        stressValue: 0,
+        completed: true
+      });
+
+      if (result.isOk) {
+        hideNoteForm();
+        updateNotes();
+      }
+    }
+
+    function updateNotes() {
+      const list = document.getElementById('notesList');
+      const notes = allRecords.filter(r => r.recordType === 'note').sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      if (!notes.length) { list.innerHTML = '<p class="text-emerald-400/60 text-center py-8 col-span-full">No notes yet</p>'; return; }
+      list.innerHTML = notes.map(n => `
+        <div class="p-4 rounded-xl bg-emerald-800/20 border border-emerald-700/30">
+          <div class="flex justify-between items-start mb-2">
+            <h4 class="font-semibold text-emerald-200">${n.title}</h4>
+            <button onclick="deleteRecord('${n.__backendId}')" class="text-red-400 text-lg hover:text-red-300">✕</button>
+          </div>
+          <p class="text-emerald-300/80 text-sm mb-2">${n.description}</p>
+          <p class="text-emerald-500/60 text-xs">${new Date(n.timestamp).toLocaleDateString()}</p>
+        </div>
+      `).join('');
+    }
+
+    // AI Functions
+    function askAi(question) { document.getElementById('aiInput').value = question; sendAiMessage(); }
+
+    function sendAiMessage() {
+      const msg = document.getElementById('aiInput').value.trim();
+      if (!msg) return;
+      const chat = document.getElementById('aiChat');
+      chat.innerHTML += `
+        <div class="flex gap-3 justify-end">
+          <div class="p-3 rounded-xl gradient-emerald max-w-[70%]"><p class="text-white text-sm">${msg}</p></div>
+          <div class="w-7 h-7 rounded-full bg-emerald-700 flex items-center justify-center text-sm flex-shrink-0">👤</div>
+        </div>
+      `;
+      document.getElementById('aiInput').value = '';
+      setTimeout(() => {
+        const resp = generateAiResponse(msg);
+        chat.innerHTML += `
+          <div class="flex gap-3">
+            <div class="w-7 h-7 rounded-full gradient-emerald flex items-center justify-center flex-shrink-0 text-sm">🤖</div>
+            <div class="p-3 rounded-xl bg-emerald-800/40 max-w-[70%]"><p class="text-emerald-100 text-sm">${resp}</p></div>
+          </div>
+        `;
+        chat.scrollTop = chat.scrollHeight;
+      }, 800);
+    }
+
+    function generateAiResponse(msg) {
+      const lower = msg.toLowerCase();
+      if (lower.includes('technique') || lower.includes('study')) return 'Try the Pomodoro Technique: 25 minutes focused study + 5 minute break. After 4 cycles, take 15-30 minute break. Use breathing exercises between sessions.';
+      if (lower.includes('stress') || lower.includes('anxious')) return 'Practice the 4-7-8 breathing: breathe in 4 counts, hold 7, out 8. Do this 4 times. Also try the box breathing for instant calm. Regular breaks prevent stress buildup.';
+      if (lower.includes('how long') || lower.includes('duration')) return 'Study duration depends on subject difficulty. Start with 25-45 minutes per session. Hard subjects: 45 mins. Easy review: 25 mins. Always take breaks!';
+      if (lower.includes('plan')) return 'Create a weekly schedule: Monday-Friday study 2 hours/day in 45-min blocks. Include 3 breathing breaks daily. Set reminders. Review on weekends. Adjust based on your stress levels.';
+      return 'Great question! Remember to take regular breaks, use breathing exercises when stressed, and log your stress levels to track patterns. Your Focus Ring will help remind you when to switch between study and rest. What else can I help with?';
+    }
+
+    // Haptic Testing
+    function testHaptic(type) {
+      if (navigator.vibrate) {
+        if (type === 'study') navigator.vibrate([200, 100, 200, 100, 200]);
+        else if (type === 'rest') navigator.vibrate([300, 200, 300]);
+        else navigator.vibrate([100, 50, 100, 50, 100, 50, 100]);
+      }
+      showNotification(`📳 ${type === 'study' ? 'Study' : type === 'rest' ? 'Rest' : 'Reminder'} nudge sent!`);
+    }
+
+    // Stats Functions
+    function updateAllStats() {
+      const sessions = allRecords.filter(r => r.recordType === 'session' && r.completed);
+      const totalMins = sessions.reduce((s, r) => s + r.duration, 0);
+      const hours = Math.floor(totalMins / 60);
+      document.getElementById('totalTime').textContent = `${hours}h`;
+      document.getElementById('sessionCount').textContent = sessions.length;
+
+      const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      const todayHas = sessions.some(s => new Date(s.timestamp).toDateString() === today);
+      const yestHas = sessions.some(s => new Date(s.timestamp).toDateString() === yesterday);
+      document.getElementById('streakDays').textContent = (todayHas && yestHas) ? '2' : todayHas ? '1' : '0';
+
+      const stress = allRecords.filter(r => r.recordType === 'stress');
+      if (stress.length) {
+        const avg = stress.reduce((s, r) => s + r.stressValue, 0) / stress.length;
+        document.getElementById('avgStress').textContent = avg < 33 ? 'Low' : avg < 66 ? 'Med' : 'High';
+      }
+
+      updateReminders();
+      updateNotes();
+      renderActivity();
+    }
+
+    function renderActivity() {
+      const list = document.getElementById('activityFeed');
+      const activity = allRecords.filter(r => r.recordType === 'session' || r.recordType === 'stress')
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 5);
+      if (!activity.length) { list.innerHTML = '<p class="text-emerald-400/60 text-center py-8">No activity yet</p>'; return; }
+      list.innerHTML = activity.map(a => `
+        <div class="flex gap-3 p-3 rounded-lg bg-emerald-800/20">
+          <span class="text-lg flex-shrink-0">${a.recordType === 'session' ? '📚' : '💚'}</span>
+          <div class="flex-1">
+            <p class="text-emerald-100 font-semibold text-sm">${a.title}</p>
+            <p class="text-emerald-400/70 text-xs">${new Date(a.timestamp).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Utilities
+    async function deleteRecord(id) {
+      const rec = allRecords.find(r => r.__backendId === id);
+      if (rec) await window.dataSdk.delete(rec);
+    }
+
+    function showNotification(msg) {
+      const existing = document.querySelector('.notification');
+      if (existing) existing.remove();
+      const notif = document.createElement('div');
+      notif.className = 'notification fixed bottom-6 right-6 px-6 py-3 rounded-lg gradient-emerald text-white font-semibold shadow-lg z-50 slide-in';
+      notif.textContent = msg;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 3000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
